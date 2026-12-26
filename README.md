@@ -1,17 +1,17 @@
-# Season
+# Scene
 
 Switch the Ubuntu desktop between modes, and get everything back as it was.
 
 ```text
-$ season switch theater
+$ scene switch theater
 Switched to theater.
 ```
 
-Theater turns notifications off and moves Bluetooth earphones to their stereo profile. `season switch casual` puts back the values you had before.
+Theater turns notifications off and moves Bluetooth earphones to their stereo profile. `scene switch casual` puts back the values you had before.
 
-**Status:** repository setup only. The commands above are planned, not built. [The plan](docs/plans/season-switch.md) says what comes first.
+**Status:** repository setup only. The commands above are planned, not built. [The plan](docs/plans/scene-switch.md) says what comes first.
 
-Season is one of the [Thara](https://github.com/JoeChala/thara) tools: small Rust programs for the Ubuntu desktop that follow the same rules.
+Scene is one of the [Thara](https://github.com/JoeChala/thara) tools: small Rust programs for the Ubuntu desktop that follow the same rules.
 
 ## Start
 

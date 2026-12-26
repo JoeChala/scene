@@ -115,11 +115,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "season"
+name = "scene"
 version = "0.1.0"
 
 [[package]]
-name = "season-core"
+name = "scene-core"
 version = "0.1.0"
 
 [[package]]

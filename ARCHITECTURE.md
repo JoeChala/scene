@@ -6,6 +6,6 @@ This document is binding, together with [the rules for every tool](docs/shared/a
 
 | Crate | Job | May depend on |
 | --- | --- | --- |
-| `season-core` | Decides what a mode switch does: profiles, apply, verify, roll back | Other `-core` crates and pure libraries |
-| `season` | Command line. Connects `season-core` to the desktop through adapters | Anything |
+| `scene-core` | Decides what a mode switch does: profiles, apply, verify, roll back | Other `-core` crates and pure libraries |
+| `scene` | Command line. Connects `scene-core` to the desktop through adapters | Anything |
 | `xtask` | The guards, copied from Thara. Never shipped | Anything |
