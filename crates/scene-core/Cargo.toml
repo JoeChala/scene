@@ -1,6 +1,6 @@
 [package]
-name = "season"
-description = "Command line for switching desktop modes."
+name = "scene-core"
+description = "Mode profiles and the apply, verify, roll back rules. No desktop access."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

@@ -9,15 +9,15 @@ Follows `docs/shared/architecture.md`. The reasons are in [Thara's architecture 
 Someone about to watch a film runs one command. Notifications stop and Bluetooth earphones use their high-quality stereo profile. A second command puts everything back as it was.
 
 ```text
-$ season switch theater --dry-run
+$ scene switch theater --dry-run
 Would switch from casual to theater:
   notifications       on -> off
   Bluetooth profile   headset-head-unit -> a2dp-sink
 
-$ season switch theater
+$ scene switch theater
 Switched to theater.
 
-$ season status
+$ scene status
 theater
   notifications       off
   Bluetooth profile   a2dp-sink
@@ -25,12 +25,12 @@ theater
 
 ## Done when
 
-1. `season switch theater` turns notification banners off and moves each connected Bluetooth card to a stereo profile.
-2. `season switch casual` puts back the values from before, not a fixed set of defaults.
+1. `scene switch theater` turns notification banners off and moves each connected Bluetooth card to a stereo profile.
+2. `scene switch casual` puts back the values from before, not a fixed set of defaults.
 3. A setting the user changed while in theater is left alone on the way back, and named in the output. Earphones that are disconnected at that moment get their old profile on a later switch.
 4. If any step fails, every earlier step is undone and the exit code is 1. If an undo fails too, the code is 3 and the output lists what is stuck.
-5. If the program is killed at any point, the next `season switch` undoes the unfinished one first. If it cannot, it stops with code 3 and keeps the record.
-6. `season switch <mode> --dry-run` and `season status` change nothing.
+5. If the program is killed at any point, the next `scene switch` undoes the unfinished one first. If it cannot, it stops with code 3 and keeps the record.
+6. `scene switch <mode> --dry-run` and `scene status` change nothing.
 7. With no earphones connected, theater still works and says that part was skipped.
 8. Running the same switch twice is safe, and does not lose the original values.
 9. Two switches at once cannot mix. The second one stops with exit code 1.
@@ -51,9 +51,9 @@ theater
 
 | Item | Used for |
 | --- | --- |
-| `serde` with `derive`, in `season-core` | Turning the state into data |
-| `serde_json` and `tempfile`, in `season` | Already used by `xtask`. The state file, and saving it safely |
-| `clap` with `derive`, in `season` | Arguments, help and usage errors |
+| `serde` with `derive`, in `scene-core` | Turning the state into data |
+| `serde_json` and `tempfile`, in `scene` | Already used by `xtask`. The state file, and saving it safely |
+| `clap` with `derive`, in `scene` | Arguments, help and usage errors |
 | `Unicode-3.0` added to `deny.toml` | `derive` brings in `unicode-ident`, which carries this licence. `just deps` would fail without it |
 | A new file format, `state.json` version 1 | See below |
 
@@ -61,14 +61,14 @@ theater
 
 | Piece | Crate and module |
 | --- | --- |
-| Values, changes, saved state | `season-core::model` |
-| What each mode wants, and the list of changes | `season-core::plan` |
-| Apply, verify, undo, recover | `season-core::switch` |
-| The `Desktop` and `StateStore` traits | `season-core::ports` |
-| Running a program with a time limit | `season::adapters::process` |
-| Notifications and Bluetooth | `season::adapters::{gsettings, pactl}` |
-| Lock and atomic save | `season::state_file` |
-| Arguments, output and exit codes | `season::main` |
+| Values, changes, saved state | `scene-core::model` |
+| What each mode wants, and the list of changes | `scene-core::plan` |
+| Apply, verify, undo, recover | `scene-core::switch` |
+| The `Desktop` and `StateStore` traits | `scene-core::ports` |
+| Running a program with a time limit | `scene::adapters::process` |
+| Notifications and Bluetooth | `scene::adapters::{gsettings, pactl}` |
+| Lock and atomic save | `scene::state_file` |
+| Arguments, output and exit codes | `scene::main` |
 
 ### The main types
 
@@ -83,10 +83,10 @@ pub struct Value(String);
 
 pub struct Change { pub setting: SettingId, pub before: Value, pub after: Value }
 
-/// Everything Season remembers.
+/// Everything Scene remembers.
 pub struct State {
     pub mode: Mode,
-    /// Original values still to be put back, with the value Season set.
+    /// Original values still to be put back, with the value Scene set.
     /// In casual this is empty, unless a card was disconnected on the way back.
     pub kept: Vec<Change>,
     /// A switch that started and has not finished.
@@ -129,7 +129,7 @@ pub enum SwitchError {
 
 ### The state file
 
-`$XDG_STATE_HOME/thara/season/state.json`, readable only by the user because it contains the earphones' address.
+`$XDG_STATE_HOME/thara/scene/state.json`, readable only by the user because it contains the earphones' address.
 
 ```json
 {
@@ -169,13 +169,13 @@ If nothing is stuck, save the previous mode with no `pending`. If something is s
 
 | Current value | Action |
 | --- | --- |
-| The value Season set | Put the original back, and drop the entry once saved |
+| The value Scene set | Put the original back, and drop the entry once saved |
 | Anything else | The user changed it. Leave it, say so and drop the entry |
 | The setting is gone | Keep the entry. The next switch that finds it puts it back |
 
 A failure on the way back returns to theater.
 
-**`season abandon`** is for a switch that can never be undone. It lists what will stay as it is, asks first, and then clears `pending`.
+**`scene abandon`** is for a switch that can never be undone. It lists what will stay as it is, asks first, and then clears `pending`.
 
 ## Tasks
 
@@ -183,11 +183,11 @@ A failure on the way back returns to theater.
 | --- | --- | --- |
 | 1. Setup, **done in Thara**: add `pactl` to the `live-desktop` guard and the shell hook, and `Unicode-3.0` to `deny.toml` | - | A planted `pactl` call in `prove-guards`, a hook test, `just deps` |
 | 2. Types and planner | 1, 2, 3, 7, 8 | Unit tests on plain values |
-| 3. Switch and undo | 1, 2, 3, 4, 8 | `season-core/tests/switch.rs` |
-| 4. Recovery | 3, 5 | `season-core/tests/crash.rs` |
-| 5. State file and lock | 5, 9 | `season/tests/state_file.rs`: round trip, unknown version refused, damaged file refused and left byte for byte the same |
+| 3. Switch and undo | 1, 2, 3, 4, 8 | `scene-core/tests/switch.rs` |
+| 4. Recovery | 3, 5 | `scene-core/tests/crash.rs` |
+| 5. State file and lock | 5, 9 | `scene/tests/state_file.rs`: round trip, unknown version refused, damaged file refused and left byte for byte the same |
 | 6. Adapters | 1, 7 | Unit tests on sample output with made-up addresses. A child that never ends, with a limit of a few milliseconds passed in, and one that prints 1 MiB |
-| 7. Command line | 3, 4, 5, 6, 7, 9 | `season/tests/cli.rs` |
+| 7. Command line | 3, 4, 5, 6, 7, 9 | `scene/tests/cli.rs` |
 | 8. Try it on a real desktop | 1, 2, 3, 7 | The owner runs a short list of commands. No result depends on this alone |
 
 ### What the tests must include
@@ -215,7 +215,7 @@ A failure on the way back returns to theater.
 - Exit codes 0, 1, 2 and 3, each with its message.
 - The test holds the lock itself, then expects code 1 and no writes.
 - No earphones, a missing program, a setting the user changed, and `status` after an interrupted switch or a profile change.
-- `season abandon` changes nothing unless confirmed.
+- `scene abandon` changes nothing unless confirmed.
 
 ## What can go wrong
 
@@ -225,9 +225,9 @@ A failure on the way back returns to theater.
 | A program hangs | "Did not answer within 2 seconds" | It is killed, then undo |
 | `gsettings` reports success but changes nothing, as it can outside a desktop session | "Notifications did not change" | Reading back catches it, then undo |
 | Earphones disconnect during the switch | That part is named | Other changes are undone. The card's old profile stays in `kept` for later |
-| An app opens the microphone in theater, and the audio service moves the earphones to the headset profile | `season status` shows the difference | Nothing to undo. Season does not fight it |
-| Undo fails, or reports success without working | A list of what is stuck, exit code 3 | `pending` stays, so the next switch tries again. `season abandon` gives up on it |
-| `kill -9` or power cut | `season status` says a switch was interrupted | The next `season switch` undoes it |
+| An app opens the microphone in theater, and the audio service moves the earphones to the headset profile | `scene status` shows the difference | Nothing to undo. Scene does not fight it |
+| Undo fails, or reports success without working | A list of what is stuck, exit code 3 | `pending` stays, so the next switch tries again. `scene abandon` gives up on it |
+| `kill -9` or power cut | `scene status` says a switch was interrupted | The next `scene switch` undoes it |
 | The disk is full | "Could not save", exit code 1, or 3 if the undo cannot be saved either | If it was the first save, nothing had changed. If it was the last, undo |
 | The state file is damaged or from a newer version | Where it is, exit code 1 | Nothing is changed or overwritten |
 

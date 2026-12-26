@@ -1,6 +1,6 @@
 # Working in this repository
 
-Season switches the Ubuntu desktop between modes. It is one of the Thara tools. The owner is learning Rust, so teaching matters as much as shipping.
+Scene switches the Ubuntu desktop between modes. It is one of the Thara tools. The owner is learning Rust, so teaching matters as much as shipping.
 
 Read `docs/plans/` for scope and order, `docs/shared/architecture.md` and `ARCHITECTURE.md` before planning, `CONTRIBUTING.md` and `.claude/rules/workflow.md` for the workflow, and `docs/guidelines/` before writing code.
 
