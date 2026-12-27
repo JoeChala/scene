@@ -18,3 +18,14 @@ impl Mode {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::Mode;
+
+    #[test]
+    fn each_mode_has_its_own_name() {
+        assert_eq!(Mode::Casual.name(), "casual");
+        assert_eq!(Mode::Theater.name(), "theater");
+    }
+}

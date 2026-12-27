@@ -17,3 +17,4 @@ allow-wildcard-paths = true
 [sources]
 unknown-git = "deny"
 unknown-registry = "deny"
+# This edit must make CI fail.
